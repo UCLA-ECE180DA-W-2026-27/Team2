@@ -2,11 +2,13 @@
 import { useState } from "react";
 import "./App.css";
 import PlantImageUpload from "./components/PlantImageUpload";
+import PlantTasks from "./components/PlantTasks";
 
 // FAKE DATA — replace with Supabase readings later
 const plant = {
   name: "Tomato Plant",
   species: "Solanum lycopersicum",
+  perenualId: 8759,
   stage: "Vegetative Stage",
   moisture: 42,
   temperature: 24,
@@ -101,7 +103,6 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
 
-  const needsWaterSoon = plant.moisture < 45;
 
   const menuItems = [
     "Home",
@@ -213,43 +214,7 @@ export default function App() {
       </section>
 
 <PlantImageUpload plantId="tomato-plant-001" />
-      <section className="tasks-section">
-        <div className="section-heading">
-          <h2>Upcoming Tasks</h2>
-          <span className="task-count">
-            {needsWaterSoon ? "1 reminder" : "All clear"}
-          </span>
-        </div>
-
-        {needsWaterSoon ? (
-          <div className="task-card">
-            <div className="task-icon">💧</div>
-            <div className="task-content">
-              <h3>Check soil moisture soon</h3>
-              <p>
-                Your soil moisture is currently at{" "}
-                {plant.moisture}% and approaching the
-                demo watering threshold. Check your
-                plant soon to see if it needs water.
-              </p>
-              <span className="task-tag">
-                Upcoming care reminder
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div className="task-card">
-            <div className="task-icon">🌱</div>
-            <div className="task-content">
-              <h3>You're all caught up!</h3>
-              <p>
-                No watering reminders based on the
-                current demo moisture threshold.
-              </p>
-            </div>
-          </div>
-        )}
-      </section>
+     <PlantTasks speciesId={plant.perenualId} />
 
       <footer className="app-footer">
         RootCause • Plant care made simple
