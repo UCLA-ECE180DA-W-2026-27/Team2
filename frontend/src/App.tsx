@@ -1,8 +1,10 @@
+
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import "./App.css";
 import AuthForm from "./components/AuthForm";
 import PlantImageUpload from "./components/PlantImageUpload";
+import PlantTasks from "./components/PlantTasks";
 import { supabase } from "./lib/supabase";
 
 const TESTUUID: string = "159a2757-3be8-4e7c-90dc-93c8a949d589";
@@ -13,14 +15,13 @@ type SensorReading = {
   humidity: number | null;
   timestamp: string;
 };
-// FAKE DATA — replace with Supabase readings later
+
 const plant = {
   name: "Burro's Tail",
   species: "Sedum morganianum",
+  perenualId: null as number | null,
   stage: "Growth stage not yet determined",
 };
-
-
 
 function PlantIllustration() {
   return (
@@ -82,7 +83,8 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
-  const [sensorData, setSensorData] = useState<SensorReading | null>(null);
+  const [sensorData, setSensorData] =
+    useState<SensorReading | null>(null);
   const [sensorLoading, setSensorLoading] = useState(true);
   const [sensorError, setSensorError] = useState("");
 
@@ -101,7 +103,6 @@ export default function App() {
 
     return () => data.subscription.unsubscribe();
   }, []);
-
 
   useEffect(() => {
     if (!session) return;
@@ -143,10 +144,6 @@ export default function App() {
     };
   }, [session]);
 
-
-
-
-  
   const moisture = sensorData?.soil_moisture ?? null;
   const temperature = sensorData?.temperature ?? null;
   const humidity = sensorData?.humidity ?? null;
@@ -183,7 +180,6 @@ export default function App() {
       color: "#81b9a4",
     },
   ];
-    
 
   const menuItems = [
     "Home",
@@ -230,8 +226,11 @@ export default function App() {
         <div>
           <div className="brand-name">ROOTCAUSE</div>
           <h1>My Garden</h1>
+
           {session.user.email && (
-            <p className="signed-in-as">{session.user.email}</p>
+            <p className="signed-in-as">
+              {session.user.email}
+            </p>
           )}
         </div>
 
@@ -283,16 +282,18 @@ export default function App() {
       <section className="health-section">
         <div className="section-heading">
           <h2>Plant Health</h2>
+
           <span className="status-badge">
-          {sensorLoading
-            ? "Loading..."
-            : sensorError
-            ? "Connection error"
-            : sensorData
-            ? "Sensor data"
-            : "No readings"}
-        </span>
+            {sensorLoading
+              ? "Loading..."
+              : sensorError
+              ? "Connection error"
+              : sensorData
+              ? "Sensor data"
+              : "No readings"}
+          </span>
         </div>
+
         {sensorError && (
           <p role="alert" style={{ color: "#b42318" }}>
             Unable to load readings: {sensorError}
@@ -304,7 +305,8 @@ export default function App() {
             Last reading:{" "}
             {new Date(sensorData.timestamp).toLocaleString()}
           </p>
-        )}  
+        )}
+
         <div className="health-bars">
           {healthBars.map((bar) => (
             <div className="health-item" key={bar.label}>
@@ -337,61 +339,85 @@ export default function App() {
         <span className="stage-badge">{plant.stage}</span>
       </section>
 
-<PlantImageUpload
+      <PlantImageUpload
         plantId={TESTUUID}
         userId={session.user.id}
       />
+
       <section className="tasks-section">
         <div className="section-heading">
-          <h2>Upcoming Tasks</h2>
+          <h2>Sensor Alerts</h2>
+
           <span className="task-count">
             {moisture === null
-            ? "No data"
-            : needsWaterSoon
-            ? "1 reminder"
-            : "All clear"}
+              ? "No data"
+              : needsWaterSoon
+              ? "1 reminder"
+              : "All clear"}
           </span>
         </div>
 
-        
-      {moisture === null ? (
-        <div className="task-card">
-          <div className="task-icon">🌱</div>
-          <div className="task-content">
-            <h3>Waiting for sensor data</h3>
-            <p>
-              Watering reminders will appear when soil
-              moisture readings are available.
-            </p>
+        {moisture === null ? (
+          <div className="task-card">
+            <div className="task-icon">🌱</div>
+            <div className="task-content">
+              <h3>Waiting for sensor data</h3>
+              <p>
+                Watering reminders will appear when soil
+                moisture readings are available.
+              </p>
+            </div>
           </div>
-        </div>
-      ) : needsWaterSoon ? (
-        <div className="task-card">
-          <div className="task-icon">💧</div>
-          <div className="task-content">
-            <h3>Check soil moisture</h3>
-            <p>
-              Current soil moisture: {moisture.toFixed(1)}%.
-              Check your plant before watering.
-            </p>
-            <span className="task-tag">
-              Test threshold: 25%
-            </span>
-          </div>
-        </div>
-      ) : (
-        <div className="task-card">
-          <div className="task-icon">🌱</div>
-          <div className="task-content">
-            <h3>No moisture alerts</h3>
-            <p>
-              Current soil moisture: {moisture.toFixed(1)}%.
-            </p>
-          </div>
-        </div>
-      )}
+        ) : needsWaterSoon ? (
+          <div className="task-card">
+            <div className="task-icon">💧</div>
+            <div className="task-content">
+              <h3>Check soil moisture</h3>
+              <p>
+                Current soil moisture: {moisture.toFixed(1)}%.
+                Check your plant before watering.
+              </p>
 
+              <span className="task-tag">
+                Test threshold: 25%
+              </span>
+            </div>
+          </div>
+        ) : (
+          <div className="task-card">
+            <div className="task-icon">🌱</div>
+            <div className="task-content">
+              <h3>No moisture alerts</h3>
+              <p>
+                Current soil moisture: {moisture.toFixed(1)}%.
+              </p>
+            </div>
+          </div>
+        )}
       </section>
+
+      {/* Species-based plant care recommendations */}
+      {plant.perenualId !== null ? (
+        <PlantTasks speciesId={plant.perenualId} />
+      ) : (
+        <section className="tasks-section">
+          <div className="section-heading">
+            <h2>Upcoming Tasks</h2>
+            <span className="task-count">Pending</span>
+          </div>
+
+          <div className="task-card">
+            <div className="task-icon">🌿</div>
+            <div className="task-content">
+              <h3>Species-based recommendations</h3>
+              <p>
+                Care recommendations are pending species
+                configuration.
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
 
       <footer className="app-footer">
         RootCause • Plant care made simple
