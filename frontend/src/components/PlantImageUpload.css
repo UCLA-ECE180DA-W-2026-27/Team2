@@ -1,0 +1,103 @@
+
+.plant-photos {
+  background: #f3f6ef;
+  border: 1px solid #e0e7dc;
+  border-radius: 24px;
+  padding: 24px;
+  margin: 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: left;
+}
+
+.plant-photos h2,
+.plant-photos h3 {
+  color: #263b2e;
+  margin: 0;
+}
+
+.plant-photos p {
+  color: #687b69;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.plant-photos input,
+.plant-photos textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d4dfd0;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #263b2e;
+  font: inherit;
+}
+
+.plant-photos textarea {
+  resize: vertical;
+}
+
+.plant-photos label {
+  font-weight: 600;
+  color: #263b2e;
+}
+
+.plant-photos button {
+  background: #467c52;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 18px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.plant-photos button:hover:not(:disabled) {
+  background: #365f40;
+}
+
+.plant-photos button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.plant-photo-preview {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 16px;
+}
+
+.plant-photo-gallery {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(min(100%, 150px), 1fr)
+  );
+  gap: 16px;
+}
+
+.plant-photo-gallery figure {
+  min-width: 0;
+  margin: 0;
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #e0e7dc;
+}
+
+.plant-photo-gallery img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.plant-photo-gallery figcaption {
+  padding: 12px;
+}
+
+.plant-photo-gallery small {
+  color: #687b69;
+}

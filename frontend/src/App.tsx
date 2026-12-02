@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import "./App.css";
+import PlantImageUpload from "./components/PlantImageUpload";
 
 // FAKE DATA — replace with Supabase readings later
 const plant = {
@@ -211,6 +212,7 @@ export default function App() {
         <span className="stage-badge">{plant.stage}</span>
       </section>
 
+<PlantImageUpload plantId="tomato-plant-001" />
       <section className="tasks-section">
         <div className="section-heading">
           <h2>Upcoming Tasks</h2>
