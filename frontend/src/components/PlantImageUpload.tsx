@@ -1,6 +1,5 @@
 import "./PlantImageUpload.css";
 import { useEffect, useState, useCallback } from "react";
-import type { Session } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import {
   ALLOWED_TYPES,
@@ -20,107 +19,10 @@ type PlantImage = {
 
 export default function PlantImageUpload({
   plantId,
-}: {
-  plantId: string;
-}) {
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
-    });
-
-    const { data } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setSession(session);
-        setLoading(false);
-      }
-    );
-
-    return () => data.subscription.unsubscribe();
-  }, []);
-
-  if (loading) return <p>Loading plant photos...</p>;
-
-  if (!session) return <PlantLogin />;
-
-  return (
-    <PhotoPanel
-      key={`${session.user.id}/${plantId}`}
-      userId={session.user.id}
-      plantId={plantId}
-    />
-  );
-}
-
-function PlantLogin() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  async function signIn() {
-    setBusy(true);
-    setMessage("");
-
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) throw error;
-    } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : String(error)
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <section className="plant-photos">
-      <h2>Plant Photos</h2>
-      <p>Sign in to upload photos and track your plant.</p>
-
-      <input
-        type="email"
-        placeholder="Email address"
-        aria-label="Email address"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-
-      <input
-        type="password"
-        placeholder="Password"
-        aria-label="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-
-      <button
-        type="button"
-        onClick={signIn}
-        disabled={busy || !email || !password}
-      >
-        {busy ? "Signing in..." : "Sign In"}
-      </button>
-
-      {message && <p role="alert">{message}</p>}
-    </section>
-  );
-}
-
-function PhotoPanel({
   userId,
-  plantId,
 }: {
-  userId: string;
   plantId: string;
+  userId: string;
 }) {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -167,7 +69,11 @@ function PhotoPanel({
   }, [userId, plantId]);
 
   useEffect(() => {
+  const timer = window.setTimeout(() => {
     void loadImages();
+  }, 0);
+
+  return () => window.clearTimeout(timer);
   }, [loadImages]);
 
   async function uploadImage() {
